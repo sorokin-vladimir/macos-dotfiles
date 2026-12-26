@@ -13,7 +13,6 @@ nvim/
 │   └── options.lua    # Опции редактора
 └── plugins/
     ├── cmp.lua        # Автодополнение (nvim-cmp)
-    ├── codeium.lua    # AI assistant Codeium
     ├── colorscheme.lua # Цветовая схема
     ├── lint.lua        # Линтер (nvim-lint), настройка по типу файла
     ├── oxc.lua         # oxfmt и oxlint для JS/TS из node_modules проекта
@@ -52,11 +51,6 @@ nvim/
 
 ## Плагины
 
-### Codeium AI
-- Автодополнение с AI
-- Показывает подсказки как virtual text
-- Работает для всех языков
-
 ### nvim-cmp
 - Система автодополнения
 - Интеграция с LSP, snippets, buffer
@@ -71,9 +65,9 @@ nvim/
 - LSP `oxlint` работает рядом с eslint и стартует, только если в проекте есть `.oxlintrc.json` или `oxlint` в `package.json`
 - Оба бинарника берутся из `node_modules/.bin` проекта, глобально и через mason не ставятся
 
-### Surround
+### Surround (mini.surround)
 - Быстрая работа со скобками, кавычками, тегами
-- `ys`, `ds`, `cs` операции
+- `gsa` - добавить, `gsd` - удалить, `gsr` - заменить
 
 ### which-key
 - Подсказки для клавиш в командном режиме
