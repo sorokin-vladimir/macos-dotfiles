@@ -65,6 +65,35 @@ case ":$PATH:" in
   *) export PATH="$PATH:$HOME/.local/bin" ;;
 esac
 
+# Claude Code's github plugin reads the token from the environment. Pass the
+# gh CLI token (active gh account) to this process only.
+c() {
+  GITHUB_PERSONAL_ACCESS_TOKEN="$(gh auth token 2>/dev/null)" command claude "$@"
+}
+# Template for two Claude accounts split by path. To use it, copy it to
+# ~/.zshrc.local, uncomment and adjust: that file is sourced last, so its c()
+# replaces the one above. Code under ~/Documents/work gets the work profile
+# (~/.claude-work), everything else the personal one (~/.claude). cw() starts
+# the work profile from any folder. With several gh accounts, pin one with
+# `gh auth token -u <login>`.
+#
+# c() {
+#   local token
+#   token="$(gh auth token 2>/dev/null)"
+#   case "$PWD/" in
+#     "$HOME/Documents/work/"*)
+#       CLAUDE_CONFIG_DIR="$HOME/.claude-work" GITHUB_PERSONAL_ACCESS_TOKEN="$token" command claude "$@"
+#       ;;
+#     *)
+#       GITHUB_PERSONAL_ACCESS_TOKEN="$token" command claude "$@"
+#       ;;
+#   esac
+# }
+# cw() {
+#   CLAUDE_CONFIG_DIR="$HOME/.claude-work" \
+#     GITHUB_PERSONAL_ACCESS_TOKEN="$(gh auth token 2>/dev/null)" command claude "$@"
+# }
+
 # pnpm
 export PNPM_HOME="$HOME/Library/pnpm"
 case ":$PATH:" in
@@ -81,7 +110,9 @@ source $(brew --prefix)/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 
 # Load Git completion
 zstyle ':completion:*:*:git:*' script ~/.zsh/git-completion.bash
-fpath=(~/.zsh $fpath)
+# Completions installed by user-level tools (e.g. the hey CLI). fpath has to be
+# complete before compinit runs, later additions are ignored.
+fpath=(~/.zsh ~/.local/share/zsh/site-functions $fpath)
 autoload -Uz compinit && compinit
 
 # ============================================
@@ -137,7 +168,23 @@ alias bupd="brew update && brew upgrade && brew cleanup"
 # Development tools
 alias n="nvim ."
 alias lg="lazygit"
+alias дп="lazygit" # lg typed in the Russian layout
 
 # Translation
 alias ter="trans en:ru --"
 alias tre="trans ru:en --"
+
+# Old command names taken over with `rustyard replace` (e.g. ls opens eza).
+# Rustyard generates the file, so it only exists after the first replacement.
+if [[ -f "$HOME/Library/Application Support/rustyard/replace.sh" ]]; then
+  source "$HOME/Library/Application Support/rustyard/replace.sh"
+fi
+
+# ============================================
+# Local Overrides
+# ============================================
+# Machine-specific and private settings, not tracked in the repo. Keep last so
+# it can override anything above.
+if [[ -r ~/.zshrc.local ]]; then
+  source ~/.zshrc.local
+fi
