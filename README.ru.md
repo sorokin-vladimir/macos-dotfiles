@@ -49,7 +49,6 @@ cd ~/Documents/macos-dotfiles
 
 - [🐚 Shell Configuration](#-shell-configuration) - zsh с oh-my-zsh
 - [🖥️ Terminal](#%EF%B8%8F-terminal) - Ghostty и Terminal.app
-- [🚀 Productivity](#-productivity) - Raycast launcher
 - [📝 Editors](#-editors) - Neovim
 - [🔧 Scripts](#-scripts) - Автоматизация и обслуживание
 - [📚 Documentation](#-documentation) - Детальные инструкции
@@ -91,36 +90,6 @@ cd ~/Documents/macos-dotfiles
 
 ---
 
-## 🚀 Productivity
-
-**Папка:** [`raycast/`](raycast/)
-
-### Raycast - Productivity Launcher
-
-Замена Spotlight с расширенными возможностями:
-- Управление окнами (window management)
-- История буфера обмена
-- Интеграция с приложениями (Spotify)
-- Калькулятор и конвертер валют
-- Сниппеты и быстрые заметки
-
-**Установленные расширения:**
-- **Spotify Player** - управление Spotify с menu bar
-- **Google Translate** - быстрый перевод
-- **URL Encoder/Decoder**
-
-**Настройка на новой машине:**
-```bash
-./scripts/raycast_restore.sh  # Восстановить из backup
-```
-
-Затем:
-1. Хоткей Spotlight уже выключает `setup.sh` (шаг с клавиатурой); если шаг пропущен - отключить в System Settings
-2. Проверить хоткей `Ctrl+Space` в Raycast (должен восстановиться автоматически)
-
-📖 Подробнее: **[raycast/README.md](raycast/README.md)** (на русском)
-
----
 
 ## 📝 Editors
 
@@ -135,7 +104,6 @@ nvim/
 │   └── options.lua
 ├── plugins/          # Настройки плагинов
 │   ├── cmp.lua
-│   ├── codeium.lua
 │   ├── colorscheme.lua
 │   ├── lint.lua
 │   ├── surround.lua
@@ -230,15 +198,22 @@ xcode-select --install
 **CLI tools:**
 ```bash
 brew install mise thefuck gnupg git tlrc translate-shell neovim \
-  zsh-autosuggestions zsh-syntax-highlighting fd fzf ripgrep \
-  lazygit lazysql ec gitlogue curl yazi ast-grep bat btop ncdu tokei gh glow \
-  golangci-lint goreleaser actionlint unar pnpm lla tele
+  zsh-autosuggestions zsh-syntax-highlighting fd sk ripgrep eza procs \
+  lazygit lazysql ec gitlogue curl yazi ast-grep bat btop dua-cli gping tokei \
+  gh git-cliff gitleaks glow leaf-markdown-viewer golangci-lint goreleaser \
+  actionlint unar pnpm lla tele colima docker docker-compose docker-buildx \
+  docker-credential-helper uv
 
 # Сторонние тапы: сначала trust, потом tap. С Homebrew 6 `brew tap` загружает
 # все формулы для проверки тапа и падает на недоверенных
 brew trust --tap sorokin-vladimir/tap
 brew tap sorokin-vladimir/tap
-brew install tele-beta downprint
+brew install tele-beta downprint bulkhead vicus
+
+# В тапе aven есть и формула, и каск с одним именем
+brew trust --tap raine/aven
+brew tap raine/aven
+brew install --formula raine/aven/aven
 
 # weathr в homebrew-core нет
 brew trust --tap veirt/veirt
@@ -249,7 +224,24 @@ brew install weathr
 brew trust --tap yutat23/tap
 brew tap yutat23/tap
 brew install lsoff
+
+# У Rustyard свой тап
+brew trust --tap rustyardorg/tap
+brew tap rustyardorg/tap
+brew install --cask rustyardorg/tap/rustyard
 ```
+
+- **colima** - только среда для контейнеров, поэтому рядом ставятся клиент
+  `docker`, плагины compose и buildx и helper для паролей в Keychain. `setup.sh`
+  ещё добавляет ссылки на плагины в `~/.docker/cli-plugins`, иначе
+  `docker compose` их не найдёт. Запуск: `colima start`.
+- **leaf-markdown-viewer** ставит команду `leaf`: просмотрщик Markdown в терминале
+  с подсветкой синтаксиса, LaTeX, TOC с активной секцией, live reload,
+  fuzzy-поиском файлов и 5 темами.
+- **rustyard** умеет открывать Rust-программы по старым именам команд в
+  интерактивном shell: после `rustyard replace eza` команда `ls` открывает `eza`.
+  Так же для `procs` (`ps`), `skim` (`fzf`) и `dua-cli` (`ncdu`). Отменить:
+  `rustyard restore <app>`.
 
 **GUI apps:**
 ```bash
@@ -258,9 +250,9 @@ brew trust --tap hamed-elfayome/claude-usage
 brew tap hamed-elfayome/claude-usage
 brew install --cask anki claude firefox \
   zen hey-desktop keepassxc logseq simplenote spotify \
-  telegram vlc ghostty raycast \
+  telegram vlc ghostty asyar \
   bruno dbeaver-community neohtop \
-  orbstack ungoogled-chromium zed claude-usage-tracker
+  ladybird ungoogled-chromium zed claude-usage-tracker
 ```
 
 **Редко используемые:**
@@ -268,7 +260,7 @@ brew install --cask anki claude firefox \
 brew install --cask discord transmission tunnelblick zoom
 ```
 
-**GUI-альтернатива для анализа диска** (не ставится скриптом, в наборе есть CLI - `ncdu`):
+**GUI-альтернатива для анализа диска** (не ставится скриптом, в наборе есть CLI - `dua i` из `dua-cli`):
 ```bash
 brew install --cask grandperspective
 ```
@@ -332,10 +324,6 @@ rm ~/.zcompdump  # После первого запуска
 ```bash
 mise use -g node@24
 mise use -g go@latest
-
-# Go tools (aqua backend)
-mise use -g aqua:sqlc-dev/sqlc
-mise use -g aqua:golang-migrate/migrate
 ```
 
 ### Раскладки и хоткеи
@@ -345,15 +333,7 @@ mise use -g aqua:golang-migrate/migrate
 - Input Sources: ABC и Russian - PC (запятая и точка на клавише у правого
   Shift, а не на Shift+6 / Shift+7)
 - Keyboard Shortcuts > Input Sources: предыдущий источник ввода на `Cmd+Space`
-- Keyboard Shortcuts > Spotlight: выключить, чтобы `Ctrl+Space` достался Raycast
-
-### npm Global Packages
-
-```bash
-npm install -g @rivolink/leaf   # Terminal Markdown viewer
-```
-
-**leaf** — просмотрщик Markdown в терминале: подсветка синтаксиса, рендеринг LaTeX, TOC с активной секцией, live reload, fuzzy-поиск файлов, 5 тем.
+- Keyboard Shortcuts > Spotlight: выключить, чтобы `Ctrl+Space` достался Asyar
 
 ### Neovim + LazyVim
 
@@ -399,9 +379,6 @@ macos-dotfiles/
 ├── terminal/                 # 🖥️ Терминалы
 │   ├── config (Ghostty)
 │   └── sorokin.terminal-theme.terminal
-├── raycast/                  # 🚀 Raycast launcher
-│   ├── README.md
-│   └── BACKUP_INSTRUCTIONS.md
 ├── nvim/                     # 📝 Neovim
 │   ├── config/
 │   └── plugins/
@@ -445,7 +422,6 @@ nvim
 - [Oh My Zsh](https://ohmyz.sh/)
 - [LazyVim](https://www.lazyvim.org/)
 - [Ghostty Terminal](https://ghostty.org/)
-- [Raycast](https://www.raycast.com/)
 - [Monaspace Font](https://github.com/githubnext/monaspace)
 - [mise (runtime manager)](https://mise.jdx.dev/)
 

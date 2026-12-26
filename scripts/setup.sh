@@ -292,21 +292,42 @@ install_homebrew_packages() {
   # git shadows the older Apple one because .zshrc already puts
   # /opt/homebrew/bin first. curl is keg-only and needs its own PATH entry,
   # which .zshrc also adds.
+  # colima only provides the container runtime; the docker client, its plugins
+  # and the Keychain credential helper are separate formulas.
   brew install mise thefuck gnupg git tlrc translate-shell neovim \
-    zsh-autosuggestions zsh-syntax-highlighting fd fzf ripgrep \
-    lazygit lazysql ec gitlogue curl yazi ast-grep bat btop ncdu tokei gh glow \
-    golangci-lint goreleaser actionlint unar pnpm lla tele
+    zsh-autosuggestions zsh-syntax-highlighting fd sk ripgrep eza procs \
+    lazygit lazysql ec gitlogue curl yazi ast-grep bat btop dua-cli gping tokei \
+    gh git-cliff gitleaks glow leaf-markdown-viewer golangci-lint goreleaser \
+    actionlint unar pnpm lla tele colima docker docker-compose docker-buildx \
+    docker-credential-helper uv
+
+  # The docker CLI only looks for plugins in its own directories, not in the
+  # Homebrew prefix. Links make `docker compose` and `docker buildx` work
+  # without editing ~/.docker/config.json.
+  print_info "Linking Docker CLI plugins..."
+  local plugin
+  mkdir -p "$HOME/.docker/cli-plugins"
+  for plugin in docker-compose docker-buildx; do
+    ln -sfn "$(brew --prefix)/lib/docker/cli-plugins/$plugin" \
+      "$HOME/.docker/cli-plugins/$plugin"
+  done
 
   # Since Homebrew 6 third-party taps must be trusted before anything loads
   # them, and `brew tap` loads every formula right after cloning to validate
   # the tap. Trusting afterwards is too late: the tap fails with
   # "invalid syntax in tap!". So trust first, then tap.
 
-  # tele-beta and downprint live in the custom tap (stable tele comes from
-  # homebrew-core)
+  # tele-beta, downprint, bulkhead and vicus live in the custom tap (stable
+  # tele comes from homebrew-core)
   brew trust --tap sorokin-vladimir/tap
   brew tap sorokin-vladimir/tap
-  brew install tele-beta downprint
+  brew install tele-beta downprint bulkhead vicus
+
+  # The aven tap has both a formula and a cask under the same name, so ask for
+  # the formula explicitly
+  brew trust --tap raine/aven
+  brew tap raine/aven
+  brew install --formula raine/aven/aven
 
   # weathr lives in its own tap, not in homebrew-core
   brew trust --tap veirt/veirt
@@ -317,6 +338,11 @@ install_homebrew_packages() {
   brew trust --tap yutat23/tap
   brew tap yutat23/tap
   brew install lsoff
+
+  # Rustyard finds Rust alternatives and can point old command names at them
+  brew trust --tap rustyardorg/tap
+  brew tap rustyardorg/tap
+  brew install --cask rustyardorg/tap/rustyard
 
   echo ""
   # Install Claude Code CLI (terminal-based AI coding assistant)
@@ -343,10 +369,10 @@ install_homebrew_packages() {
   # the whole script on the assignment
   local casks
   casks=$(ask_multi "Select GUI applications to install:" \
-    "ghostty:1" "claude:1" "raycast:1" "zed:1" \
+    "ghostty:1" "claude:1" "asyar:1" "zed:1" \
     "keepassxc:1" "hey-desktop:1" "spotify:1" "telegram:1" "vlc:1" \
-    "firefox:1" "zen:1" "ungoogled-chromium:1" \
-    "dbeaver-community:1" "bruno:1" "orbstack:1" \
+    "firefox:1" "zen:1" "ungoogled-chromium:1" "ladybird:1" \
+    "dbeaver-community:1" "bruno:1" \
     "logseq:1" "simplenote:1" "anki:1" \
     "neohtop:1" "claude-usage-tracker:1" \
     "discord:0" "transmission:0" "tunnelblick:0" "zoom:0") || true
@@ -520,15 +546,6 @@ setup_mise() {
     print_info "Installing Node.js 24..."
     mise use -g node@24
     print_success "Node.js 24 installed"
-
-    echo ""
-    if ask_yes_no "Install global npm packages (leaf markdown viewer)?"; then
-      print_info "Installing global npm packages..."
-      # mise is activated only in .zshrc, so this bash process never gets
-      # node on PATH; mise exec runs npm from the version installed above
-      mise exec node@24 -- npm install -g @rivolink/leaf
-      print_success "Global npm packages installed"
-    fi
   fi
 
   echo ""
@@ -537,14 +554,6 @@ setup_mise() {
     print_info "Installing Go..."
     mise use -g go@latest
     print_success "Go installed"
-
-    echo ""
-    if ask_yes_no "Install Go tools via mise (sqlc, golang-migrate)?"; then
-      print_info "Installing Go tools..."
-      mise use -g aqua:sqlc-dev/sqlc
-      mise use -g aqua:golang-migrate/migrate
-      print_success "Go tools installed"
-    fi
   fi
 
   print_success "mise configured"
@@ -603,7 +612,7 @@ setup_macos_keyboard() {
   # 64 Spotlight search, 65 Finder search window.
   # Space is char 32 / key code 49. Modifiers: Cmd 1048576, Ctrl+Opt 786432,
   # Ctrl 262144, Cmd+Opt 1572864.
-  # Spotlight goes off so Cmd+Space can switch layouts and Raycast can take
+  # Spotlight goes off so Cmd+Space can switch layouts and Asyar can take
   # Ctrl+Space.
   print_info "Setting shortcuts: Cmd+Space switches layouts, Spotlight disabled..."
   defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
@@ -672,13 +681,18 @@ main() {
   echo "  3. Configure GPG for git signing if needed (optional)"
   echo "  4. If installed Claude Code CLI, authenticate: claude auth login"
   echo ""
-  print_warning "Raycast setup (if installed):"
+  print_warning "Asyar setup (if installed):"
   echo "  1. Spotlight shortcut is disabled by the keyboard step (if you skipped it,"
   echo "     turn it off in System Settings > Keyboard > Keyboard Shortcuts)"
-  echo "  2. Open Raycast and set Ctrl+Space as hotkey"
-  echo "  3. Sign in to Raycast account for sync"
-  echo "  4. Install extensions: Spotify Player, Google Translate"
-  echo "  See raycast/README.md for detailed instructions"
+  echo "  2. Open Asyar and set Ctrl+Space as hotkey"
+  echo "  3. Allow it in System Settings > Privacy & Security > Accessibility and"
+  echo "     restart it, otherwise window layout hotkeys do nothing"
+  echo ""
+  print_warning "Rust replacements for old commands (optional):"
+  echo "  rustyard replace eza       # ls"
+  echo "  rustyard replace procs     # ps"
+  echo "  rustyard replace skim      # fzf"
+  echo "  rustyard replace dua-cli   # ncdu"
   echo ""
   print_info "Additional manual steps (optional):"
   echo "  • If theme icons don't work, check Ghostty font config"

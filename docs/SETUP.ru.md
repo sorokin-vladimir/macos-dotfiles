@@ -43,8 +43,10 @@ cd ~/Documents/macos-dotfiles
 - `zsh-autosuggestions` - автодополнение команд в zsh
 - `zsh-syntax-highlighting` - подсветка синтаксиса команд
 - `fd` - быстрый поиск файлов
-- `fzf` - fuzzy finder
+- `sk` - fuzzy finder (skim)
 - `ripgrep` - быстрый grep
+- `eza` - замена `ls` с цветами, иконками и статусом git
+- `procs` - замена `ps`
 - `lazygit` - TUI для git
 - `lazysql` - TUI для баз данных
 - `ec` - TUI-мерджтул для разрешения конфликтов в git (3-way)
@@ -54,21 +56,33 @@ cd ~/Documents/macos-dotfiles
 - `bat` - cat с подсветкой синтаксиса
 - `lla` - замена `ls` с несколькими режимами вывода (дерево, таймлайн, git) и системой плагинов
 - `btop` - монитор ресурсов системы
-- `ncdu` - интерактивный анализ занятого места
+- `dua-cli` - анализ занятого места, интерактивный режим: `dua i`
+- `gping` - ping с графиком
 - `tokei` - подсчёт строк кода по языкам
 - `curl` - в Homebrew он keg-only, потому что свой curl есть в macOS. `.zshrc` добавляет `/opt/homebrew/opt/curl/bin` в начало PATH, иначе brew-версия не используется. Отличия от системной: OpenSSL вместо LibreSSL, HTTP/3, brotli, zstd
 - `pnpm` - пакетный менеджер Node (`.zshrc` настраивает `PNPM_HOME`)
+- `uv` - быстрый менеджер Python: ставит сам Python, пакеты и отдельные программы (`uv tool install`)
 - `gh` - GitHub CLI
+- `git-cliff` - генерирует changelog из истории коммитов
+- `gitleaks` - ищет секреты, попавшие в git
 - `glow` - рендеринг Markdown в терминале
+- `leaf-markdown-viewer` - интерактивный просмотрщик Markdown в терминале, ставит команду `leaf`
 - `golangci-lint` - линтер для Go
 - `goreleaser` - сборка и публикация релизов Go
 - `actionlint` - линтер для workflow-файлов GitHub Actions
 - `unar` - распаковка архивов
+- `colima` - среда для контейнеров, запуск: `colima start`
+- `docker`, `docker-compose`, `docker-buildx` - клиент и его плагины для `colima`, в ней самой их нет. Скрипт добавляет ссылки на плагины в `~/.docker/cli-plugins`, поэтому `docker compose` и `docker buildx` работают без правки `~/.docker/config.json`
+- `docker-credential-helper` - хранит пароли от registry в macOS Keychain
 - `tele` - TUI-клиент Telegram (homebrew-core)
 - `tele-beta` (tap `sorokin-vladimir/tap`) - бета-канал `tele`, ставится как бинарь `tele-beta` (можно держать вместе со стабильным)
 - `downprint` (tap `sorokin-vladimir/tap`) - Markdown в PDF со стилями как на GitHub; печатает через headless Chrome, поэтому нужен браузер на Chromium (подойдет `ungoogled-chromium` из списка GUI-приложений)
+- `bulkhead` (tap `sorokin-vladimir/tap`) - ограничивает вред от AI-агентов: защищает секреты и проверяет опасные команды
+- `vicus` (tap `sorokin-vladimir/tap`) - миниатюрные живые миры в терминале
+- `aven` (tap `raine/aven`) - local-first менеджер задач; в тапе есть формула и каск с одним именем, скрипт ставит формулу
 - `weathr` (tap `veirt/veirt`) - погода в терминале с ASCII-анимациями; в homebrew-core его нет, поэтому скрипт сначала доверяет тапу `veirt/veirt`, потом подключает его
 - `lsoff` (tap `yutat23/tap`) - CLI/TUI, показывает, какие процессы слушают TCP/UDP-порты, и умеет прибить тот, что занял порт; в homebrew-core его нет, поэтому скрипт сначала доверяет тапу `yutat23/tap`, потом подключает его
+- `rustyard` (tap `rustyardorg/tap`) - ищет Rust-замены установленным программам. После `rustyard replace eza` команда `ls` в интерактивном shell открывает `eza`, отменить: `rustyard restore eza`. Сам скрипт ничего не подменяет
 
 Сторонним тапам скрипт доверяет до `brew tap`, а не после. С Homebrew 6
 `brew tap` загружает все формулы тапа для проверки, отказывается грузить
@@ -100,12 +114,12 @@ cd ~/Documents/macos-dotfiles
 - `telegram` - мессенджер
 - `vlc` - медиаплеер
 - `ghostty` - эмулятор терминала
-- `raycast` - лаунчер вместо Spotlight
+- `asyar` - лаунчер вместо Spotlight. Для хоткеев раскладки окон нужен «Универсальный доступ» в System Settings
 - `bruno` - API-клиент
 - `dbeaver-community` - клиент баз данных
 - `neohtop` - GUI-монитор процессов и ресурсов (htop on steroids)
-- `orbstack` - Docker и Linux-контейнеры
 - `ungoogled-chromium` - браузер
+- `ladybird` - браузер на собственном движке
 - `zed` - редактор кода
 - `claude-usage-tracker` (tap `hamed-elfayome/claude-usage`) - мониторинг использования Claude
 
@@ -125,7 +139,7 @@ cd ~/Documents/macos-dotfiles
 
 **Shell:**
 
-- `.zshrc` → `~/.zshrc` (старый файл бэкапится)
+- `.zshrc` → `~/.zshrc` (старый файл бэкапится). Настройки одной машины держи в `~/.zshrc.local`: `.zshrc` подключает его последним, а скрипт его не трогает
 - `sorokin.zsh-theme` → `~/.oh-my-zsh/custom/themes/`
 
 **Ghostty:**
@@ -157,13 +171,8 @@ cd ~/Documents/macos-dotfiles
 
 - Предлагает поставить Node.js 24 через mise
   - Команда: `mise use -g node@24`
-- Предлагает поставить глобальные npm-пакеты (`leaf`)
-  - Команда: `mise exec node@24 -- npm install -g @rivolink/leaf`. mise активируется только в `.zshrc`, поэтому в bash-процессе скрипта `npm` в PATH нет
 - Предлагает поставить Go через mise
   - Команда: `mise use -g go@latest`
-- Предлагает поставить Go-инструменты (aqua backend)
-  - `mise use -g aqua:sqlc-dev/sqlc` - генератор кода из SQL
-  - `mise use -g aqua:golang-migrate/migrate` - миграции БД
 
 ### 8. Проверка SSH
 
@@ -177,7 +186,7 @@ cd ~/Documents/macos-dotfiles
 
 - Источники ввода: ABC и Russian - PC. В PC-раскладке запятая и точка на клавише у правого Shift, а не на Shift+6 / Shift+7
 - `Cmd+Space` переключает на предыдущий источник ввода, `Ctrl+Opt+Space` - на следующий
-- Хоткеи Spotlight выключаются, `Ctrl+Space` освобождается для Raycast
+- Хоткеи Spotlight выключаются, `Ctrl+Space` освобождается для Asyar
 - Хоткеи применяются сразу, раскладки - полностью после перелогина
 
 ## Опции командной строки
@@ -439,7 +448,7 @@ fuck                   # Исправить последнюю команду (�
 ### grandperspective
 
 GUI для анализа занятого места - treemap-визуализация. В скрипте есть только
-CLI-вариант (`ncdu`).
+CLI-вариант (`dua i` из `dua-cli`).
 
 - Установка: `brew install --cask grandperspective`
 
@@ -613,8 +622,6 @@ macos-dotfiles/
 │   ├── brew_upgrade_logged.sh
 │   ├── brew_upgrade_cron.sh
 │   ├── install_homebrew_autoupdate.sh
-│   ├── raycast_backup.sh
-│   ├── raycast_restore.sh
 │   └── com.user.homebrew-autoupdate.plist
 ├── shell/
 │   ├── sorokin.zsh-theme             # Кастомная тема Oh My Zsh
@@ -625,7 +632,6 @@ macos-dotfiles/
 ├── nvim/
 │   ├── config/                       # Кейбинды и опции
 │   └── plugins/                      # Плагины
-├── raycast/
 └── misc/
     └── kbd67mkiirgbv3.layout.json    # Layout клавиатуры
 ```

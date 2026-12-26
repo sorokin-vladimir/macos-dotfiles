@@ -44,8 +44,10 @@ the GUI application list is an arrow-key picker.
 - `zsh-autosuggestions` - command autosuggestions in zsh
 - `zsh-syntax-highlighting` - command syntax highlighting
 - `fd` - fast file search
-- `fzf` - fuzzy finder
+- `sk` - fuzzy finder (skim)
 - `ripgrep` - fast grep
+- `eza` - an `ls` replacement with colors, icons and git status
+- `procs` - a `ps` replacement
 - `lazygit` - TUI for git
 - `lazysql` - TUI for databases
 - `ec` - TUI 3-way git mergetool for resolving conflicts
@@ -55,21 +57,33 @@ the GUI application list is an arrow-key picker.
 - `bat` - cat with syntax highlighting
 - `lla` - an `ls` replacement with several view modes (tree, timeline, git) and a plugin system
 - `btop` - system resource monitor
-- `ncdu` - interactive disk usage analysis
+- `dua-cli` - disk usage analysis, `dua i` is the interactive mode
+- `gping` - ping with a graph
 - `tokei` - counts lines of code by language
 - `curl` - keg-only in Homebrew, because macOS ships its own. `.zshrc` puts `/opt/homebrew/opt/curl/bin` first on PATH, otherwise the brew build goes unused. Differences from the system one: OpenSSL instead of LibreSSL, HTTP/3, brotli, zstd
 - `pnpm` - Node package manager (`.zshrc` sets up `PNPM_HOME`)
+- `uv` - fast Python manager: installs Python itself, packages and standalone tools (`uv tool install`)
 - `gh` - GitHub CLI
+- `git-cliff` - generates a changelog from the commit history
+- `gitleaks` - finds secrets committed to git
 - `glow` - Markdown rendering in the terminal
+- `leaf-markdown-viewer` - interactive Markdown viewer in the terminal, installs the `leaf` command
 - `golangci-lint` - Go linter
 - `goreleaser` - building and publishing Go releases
 - `actionlint` - linter for GitHub Actions workflow files
 - `unar` - archive extraction
+- `colima` - container runtime; start it with `colima start`
+- `docker`, `docker-compose`, `docker-buildx` - the client and its plugins for `colima`, which ships none of them. The script links the plugins into `~/.docker/cli-plugins`, so `docker compose` and `docker buildx` work without editing `~/.docker/config.json`
+- `docker-credential-helper` - lets Docker keep registry passwords in the macOS Keychain
 - `tele` - TUI Telegram client (homebrew-core)
 - `tele-beta` (tap `sorokin-vladimir/tap`) - the beta channel of `tele`, installed as a `tele-beta` binary so it can live next to the stable one
 - `downprint` (tap `sorokin-vladimir/tap`) - Markdown to PDF with GitHub-like styling; it prints through headless Chrome, so it needs a Chromium-based browser (`ungoogled-chromium` from the GUI app list will do)
+- `bulkhead` (tap `sorokin-vladimir/tap`) - limits the harm an AI coding agent can do: protects secrets and checks risky commands
+- `vicus` (tap `sorokin-vladimir/tap`) - ambient miniature worlds in the terminal
+- `aven` (tap `raine/aven`) - local-first task manager; the tap has a formula and a cask with the same name, the script installs the formula
 - `weathr` (tap `veirt/veirt`) - terminal weather app with ASCII animations; not in homebrew-core, so the script trusts `veirt/veirt` and then taps it
 - `lsoff` (tap `yutat23/tap`) - CLI/TUI that shows which processes are listening on TCP/UDP ports and can kill the one holding a port; not in homebrew-core, so the script trusts `yutat23/tap` and then taps it
+- `rustyard` (tap `rustyardorg/tap`) - finds Rust alternatives to installed programs. `rustyard replace eza` makes `ls` open `eza` in interactive shells, `rustyard restore eza` undoes it. The script does not replace anything by itself
 
 Third-party taps are trusted before `brew tap`, not after. Since Homebrew 6
 `brew tap` loads every formula of the tap to validate it, refuses the untrusted
@@ -101,12 +115,12 @@ Selected by default:
 - `telegram` - messenger
 - `vlc` - media player
 - `ghostty` - terminal emulator
-- `raycast` - launcher, replaces Spotlight
+- `asyar` - launcher, replaces Spotlight. Window layout hotkeys need Accessibility access in System Settings
 - `bruno` - API client
 - `dbeaver-community` - database client
 - `neohtop` - GUI process and resource monitor (htop on steroids)
-- `orbstack` - Docker and Linux containers
 - `ungoogled-chromium` - browser
+- `ladybird` - browser with its own engine
 - `zed` - code editor
 - `claude-usage-tracker` (tap `hamed-elfayome/claude-usage`) - Claude usage monitoring
 
@@ -126,7 +140,7 @@ Not selected by default (rarely used):
 
 **Shell:**
 
-- `.zshrc` → `~/.zshrc` (the old file is backed up)
+- `.zshrc` → `~/.zshrc` (the old file is backed up). Machine-specific settings belong in `~/.zshrc.local`: `.zshrc` sources it last, and the script never touches it
 - `sorokin.zsh-theme` → `~/.oh-my-zsh/custom/themes/`
 
 **Ghostty:**
@@ -158,13 +172,8 @@ Not selected by default (rarely used):
 
 - Offers to install Node.js 24 through mise
   - Command: `mise use -g node@24`
-- Offers to install global npm packages (`leaf`)
-  - Command: `mise exec node@24 -- npm install -g @rivolink/leaf`. mise is activated only in `.zshrc`, so the script's bash has no `npm` on PATH
 - Offers to install Go through mise
   - Command: `mise use -g go@latest`
-- Offers to install Go tooling (aqua backend)
-  - `mise use -g aqua:sqlc-dev/sqlc` - code generation from SQL
-  - `mise use -g aqua:golang-migrate/migrate` - database migrations
 
 ### 8. Check SSH
 
@@ -178,7 +187,7 @@ Not selected by default (rarely used):
 
 - Input sources: ABC and Russian - PC. The PC layout keeps comma and period next to the right Shift rather than on Shift+6 / Shift+7
 - `Cmd+Space` switches to the previous input source, `Ctrl+Opt+Space` to the next one
-- Spotlight shortcuts are turned off, which frees `Ctrl+Space` for Raycast
+- Spotlight shortcuts are turned off, which frees `Ctrl+Space` for Asyar
 - Shortcuts apply right away; input sources fully apply after logging out and back in
 
 ## Command line options
@@ -439,7 +448,7 @@ These are not installed by `setup.sh`, but worth knowing about.
 ### grandperspective
 
 GUI disk usage analysis with a treemap. The script only carries the CLI option
-(`ncdu`).
+(`dua i` from `dua-cli`).
 
 - Install: `brew install --cask grandperspective`
 
@@ -615,8 +624,6 @@ macos-dotfiles/
 │   ├── brew_upgrade_logged.sh
 │   ├── brew_upgrade_cron.sh
 │   ├── install_homebrew_autoupdate.sh
-│   ├── raycast_backup.sh
-│   ├── raycast_restore.sh
 │   └── com.user.homebrew-autoupdate.plist
 ├── shell/
 │   ├── sorokin.zsh-theme             # Custom Oh My Zsh theme
@@ -627,7 +634,6 @@ macos-dotfiles/
 ├── nvim/
 │   ├── config/                       # Keymaps and options
 │   └── plugins/                      # Plugins
-├── raycast/
 └── misc/
     └── kbd67mkiirgbv3.layout.json    # Keyboard layout
 ```
