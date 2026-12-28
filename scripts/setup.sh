@@ -435,12 +435,21 @@ copy_config_files() {
   mkdir -p "$HOME/.oh-my-zsh/custom/themes"
   cp "$repo_root/shell/sorokin.zsh-theme" "$HOME/.oh-my-zsh/custom/themes/"
 
-  # Copy Ghostty config (from terminal/)
-  if command_exists ghostty; then
+  # Copy Ghostty config (from terminal/). Look for the app itself: the cask does
+  # not link a ghostty command, it is only in PATH inside Ghostty's own shell
+  if [ -d "/Applications/Ghostty.app" ] || [ -d "$HOME/Applications/Ghostty.app" ] ||
+    command_exists ghostty; then
     print_info "Copying Ghostty config..."
     local ghostty_config_dir="$HOME/Library/Application Support/com.mitchellh.ghostty"
+    local ghostty_config="$ghostty_config_dir/config.ghostty"
     mkdir -p "$ghostty_config_dir"
-    cp "$repo_root/terminal/config" "$ghostty_config_dir/config"
+    if [ -f "$ghostty_config" ]; then
+      print_warning "Backing up existing Ghostty config to config.ghostty.backup"
+      cp "$ghostty_config" "$ghostty_config.backup"
+    fi
+    cp "$repo_root/terminal/config" "$ghostty_config"
+  else
+    print_warning "Ghostty not found, skipping its config"
   fi
 
   # Copy Neovim configs (from nvim/config/ and nvim/plugins/)

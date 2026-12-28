@@ -144,7 +144,7 @@ cd ~/Documents/macos-dotfiles
 
 **Ghostty:**
 
-- `config` → `~/Library/Application Support/com.mitchellh.ghostty/config`
+- `config` → `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`
 
 **Neovim (спросит перед копированием):**
 
@@ -532,7 +532,7 @@ nvim
 
 ```bash
 # Проверь что файл на месте
-ls ~/Library/Application\ Support/com.mitchellh.ghostty/config
+ls ~/Library/Application\ Support/com.mitchellh.ghostty/config.ghostty
 
 # Перезапусти Ghostty или Cmd+R
 ```
@@ -583,7 +583,7 @@ source ~/.zshrc
 # Или руками
 cp .zshrc ~/.zshrc
 cp shell/sorokin.zsh-theme ~/.oh-my-zsh/custom/themes/
-cp terminal/config ~/Library/Application\ Support/com.mitchellh.ghostty/config
+cp terminal/config ~/Library/Application\ Support/com.mitchellh.ghostty/config.ghostty
 source ~/.zshrc
 ```
 

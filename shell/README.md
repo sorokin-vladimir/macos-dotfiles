@@ -119,7 +119,7 @@ brew search nerd-font
 После установки:
 1. Перезапусти терминал
 2. Установи Nerd Font в настройках терминала:
-   - Для **Ghostty**: отредактируй `~/Library/Application Support/com.mitchellh.ghostty/config`
+   - Для **Ghostty**: отредактируй `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`
    - Установи: `font-family = "MonaspiceNe Nerd Font Mono"` и `font-style = Light` (или другой Nerd Font)
    - Перезагрузи Ghostty: `cmd+r` или перезапусти приложение
 
@@ -294,7 +294,7 @@ PROMPT="${electric_cyan}\uf07c %2~${reset}"
 
 2. Проверь конфиг Ghostty:
    ```bash
-   grep "font-family" ~/Library/Application\ Support/com.mitchellh.ghostty/config
+   grep "font-family" ~/Library/Application\ Support/com.mitchellh.ghostty/config.ghostty
    ```
    Должно быть что-то вроде: `font-family = "MonaspiceNe Nerd Font Mono"` (толщина - отдельной строкой `font-style = Light`)
 

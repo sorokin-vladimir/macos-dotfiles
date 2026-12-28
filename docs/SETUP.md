@@ -145,7 +145,7 @@ Not selected by default (rarely used):
 
 **Ghostty:**
 
-- `config` → `~/Library/Application Support/com.mitchellh.ghostty/config`
+- `config` → `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`
 
 **Neovim (asks first):**
 
@@ -535,7 +535,7 @@ nvim
 
 ```bash
 # Check the file is there
-ls ~/Library/Application\ Support/com.mitchellh.ghostty/config
+ls ~/Library/Application\ Support/com.mitchellh.ghostty/config.ghostty
 
 # Restart Ghostty, or Cmd+R
 ```
@@ -587,7 +587,7 @@ To apply changes you made in the repo:
 # Or by hand
 cp .zshrc ~/.zshrc
 cp shell/sorokin.zsh-theme ~/.oh-my-zsh/custom/themes/
-cp terminal/config ~/Library/Application\ Support/com.mitchellh.ghostty/config
+cp terminal/config ~/Library/Application\ Support/com.mitchellh.ghostty/config.ghostty
 source ~/.zshrc
 ```
 

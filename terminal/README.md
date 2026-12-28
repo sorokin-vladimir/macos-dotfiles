@@ -38,7 +38,7 @@
 ./scripts/setup.sh
 
 # Или вручную
-cp terminal/config ~/Library/Application\ Support/com.mitchellh.ghostty/config
+cp terminal/config ~/Library/Application\ Support/com.mitchellh.ghostty/config.ghostty
 ```
 
 После копирования:
