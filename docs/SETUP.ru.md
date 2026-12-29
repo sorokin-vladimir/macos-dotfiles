@@ -82,7 +82,7 @@ cd ~/Documents/macos-dotfiles
 - `aven` (tap `raine/aven`) - local-first менеджер задач; в тапе есть формула и каск с одним именем, скрипт ставит формулу
 - `weathr` (tap `veirt/veirt`) - погода в терминале с ASCII-анимациями; в homebrew-core его нет, поэтому скрипт сначала доверяет тапу `veirt/veirt`, потом подключает его
 - `lsoff` (tap `yutat23/tap`) - CLI/TUI, показывает, какие процессы слушают TCP/UDP-порты, и умеет прибить тот, что занял порт; в homebrew-core его нет, поэтому скрипт сначала доверяет тапу `yutat23/tap`, потом подключает его
-- `rustyard` (tap `rustyardorg/tap`) - ищет Rust-замены установленным программам. После `rustyard replace eza` команда `ls` в интерактивном shell открывает `eza`, отменить: `rustyard restore eza`. Сам скрипт ничего не подменяет
+- `rustyard` (tap `rustyardorg/tap`) - ищет Rust-замены установленным программам. После `rustyard replace eza` команда `ls` в интерактивном shell открывает `eza`, отменить: `rustyard restore eza`. Скрипт эту команду не запускает: для `ls`, `ps`, `fzf` и `ncdu` в `.zshrc` есть свои алиасы
 
 Сторонним тапам скрипт доверяет до `brew tap`, а не после. С Homebrew 6
 `brew tap` загружает все формулы тапа для проверки, отказывается грузить

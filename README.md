@@ -249,9 +249,10 @@ Some of these need a word of explanation:
 - **leaf-markdown-viewer** installs the `leaf` command: Markdown in the terminal
   with syntax highlighting, LaTeX, a TOC that tracks the active section, live
   reload, fuzzy file search and 5 themes.
-- **rustyard** can point old command names at Rust programs in interactive
-  shells: `rustyard replace eza` makes `ls` open `eza`. Same for `procs` (`ps`),
-  `skim` (`fzf`) and `dua-cli` (`ncdu`). Undo with `rustyard restore <app>`.
+- **rustyard** finds Rust alternatives and can point old command names at them
+  with `rustyard replace <app>` (undo: `rustyard restore <app>`). `.zshrc`
+  already does this with plain aliases for `ls` (`eza`), `ps` (`procs`), `fzf`
+  (`sk`) and `ncdu` (`dua i`).
 
 **GUI apps:**
 ```bash

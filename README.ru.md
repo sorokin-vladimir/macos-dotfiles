@@ -238,10 +238,10 @@ brew install --cask rustyardorg/tap/rustyard
 - **leaf-markdown-viewer** ставит команду `leaf`: просмотрщик Markdown в терминале
   с подсветкой синтаксиса, LaTeX, TOC с активной секцией, live reload,
   fuzzy-поиском файлов и 5 темами.
-- **rustyard** умеет открывать Rust-программы по старым именам команд в
-  интерактивном shell: после `rustyard replace eza` команда `ls` открывает `eza`.
-  Так же для `procs` (`ps`), `skim` (`fzf`) и `dua-cli` (`ncdu`). Отменить:
-  `rustyard restore <app>`.
+- **rustyard** ищет Rust-замены и умеет открывать их по старым именам команд:
+  `rustyard replace <app>` (отменить: `rustyard restore <app>`). Для `ls`
+  (`eza`), `ps` (`procs`), `fzf` (`sk`) и `ncdu` (`dua i`) это уже делают
+  обычные алиасы в `.zshrc`.
 
 **GUI apps:**
 ```bash

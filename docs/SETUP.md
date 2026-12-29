@@ -83,7 +83,7 @@ the GUI application list is an arrow-key picker.
 - `aven` (tap `raine/aven`) - local-first task manager; the tap has a formula and a cask with the same name, the script installs the formula
 - `weathr` (tap `veirt/veirt`) - terminal weather app with ASCII animations; not in homebrew-core, so the script trusts `veirt/veirt` and then taps it
 - `lsoff` (tap `yutat23/tap`) - CLI/TUI that shows which processes are listening on TCP/UDP ports and can kill the one holding a port; not in homebrew-core, so the script trusts `yutat23/tap` and then taps it
-- `rustyard` (tap `rustyardorg/tap`) - finds Rust alternatives to installed programs. `rustyard replace eza` makes `ls` open `eza` in interactive shells, `rustyard restore eza` undoes it. The script does not replace anything by itself
+- `rustyard` (tap `rustyardorg/tap`) - finds Rust alternatives to installed programs. `rustyard replace eza` makes `ls` open `eza` in interactive shells, `rustyard restore eza` undoes it. The script does not run it: `.zshrc` has its own aliases for `ls`, `ps`, `fzf` and `ncdu`
 
 Third-party taps are trusted before `brew tap`, not after. Since Homebrew 6
 `brew tap` loads every formula of the tap to validate it, refuses the untrusted

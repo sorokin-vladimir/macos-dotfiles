@@ -637,6 +637,18 @@ setup_macos_keyboard() {
   print_warning "Input source changes fully apply after logging out and back in"
 }
 
+# Prints one aligned "name version" line. A missing or broken tool is reported
+# instead of tripping set -e at the very end of the setup.
+print_version() {
+  local name="$1" out
+  shift
+  if out="$("$@" 2>/dev/null)" && [ -n "$out" ]; then
+    printf "  ${GREEN}✓${NC} %-6s %s\n" "$name" "${out%%$'\n'*}"
+  else
+    printf "  ${YELLOW}⚠${NC} %-6s not found\n" "$name"
+  fi
+}
+
 # ==============================================================================
 # Main Setup Flow
 # ==============================================================================
@@ -686,7 +698,10 @@ main() {
   echo ""
   print_warning "Important next steps:"
   echo "  1. Restart your terminal or run: source ~/.zshrc"
-  echo "  2. If you installed Nerd Fonts, verify icons work: echo -e \"\\ue0a0 \\uf09b \\uf07c\""
+  # Raw UTF-8 bytes of U+E0A0, U+F09B, U+F07C: bash 3.2 has no \u escapes
+  printf '  2. Nerd Font icons: \356\202\240  \357\202\233  \357\201\274\n'
+  echo "     Expected: git branch, GitHub logo, open folder. Boxes mean this terminal"
+  echo "     does not use a Nerd Font; check again in Ghostty"
   echo "  3. Configure GPG for git signing if needed (optional)"
   echo "  4. If installed Claude Code CLI, authenticate: claude auth login"
   echo ""
@@ -697,22 +712,20 @@ main() {
   echo "  3. Allow it in System Settings > Privacy & Security > Accessibility and"
   echo "     restart it, otherwise window layout hotkeys do nothing"
   echo ""
-  print_warning "Rust replacements for old commands (optional):"
-  echo "  rustyard replace eza       # ls"
-  echo "  rustyard replace procs     # ps"
-  echo "  rustyard replace skim      # fzf"
-  echo "  rustyard replace dua-cli   # ncdu"
+  print_info "Old command names open Rust programs in new terminals (see ~/.zshrc):"
+  echo "  ls -> eza, ps -> procs, fzf -> sk, ncdu -> dua i"
   echo ""
   print_info "Additional manual steps (optional):"
   echo "  • If theme icons don't work, check Ghostty font config"
   echo "  • Claude Code CLI includes auto-updates by default"
   echo "  • See docs/SETUP.md for detailed post-installation instructions"
   echo ""
-  print_info "Verify installation:"
-  echo "  brew --version    # Check Homebrew"
-  echo "  mise --version    # Check mise"
-  echo "  nvim --version    # Check Neovim"
-  echo "  node --version    # Check Node.js (if installed)"
+  print_info "Installed versions:"
+  print_version brew brew --version
+  print_version mise mise --version
+  print_version nvim nvim --version
+  # mise is not activated in this shell, so node is not on PATH yet
+  print_version node mise exec -- node --version
 }
 
 # Parse command line arguments

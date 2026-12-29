@@ -174,8 +174,16 @@ alias дп="lazygit" # lg typed in the Russian layout
 alias ter="trans en:ru --"
 alias tre="trans ru:en --"
 
-# Old command names taken over with `rustyard replace` (e.g. ls opens eza).
-# Rustyard generates the file, so it only exists after the first replacement.
+# Old command names open the Rust programs installed by Homebrew. Same effect as
+# `rustyard replace`, which does not recognize the `sk` formula as skim and would
+# download a second copy. Use `command ls` or `\ls` for the original.
+(( $+commands[eza] )) && alias ls="eza"
+(( $+commands[procs] )) && alias ps="procs"
+(( $+commands[sk] )) && alias fzf="sk"
+(( $+commands[dua] )) && alias ncdu="dua i"
+
+# Further names taken over with `rustyard replace`. Rustyard generates the file,
+# so it only exists after the first replacement.
 if [[ -f "$HOME/Library/Application Support/rustyard/replace.sh" ]]; then
   source "$HOME/Library/Application Support/rustyard/replace.sh"
 fi
