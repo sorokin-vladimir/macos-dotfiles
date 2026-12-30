@@ -115,7 +115,7 @@ Selected by default:
 - `telegram` - messenger
 - `vlc` - media player
 - `ghostty` - terminal emulator
-- `asyar` - launcher, replaces Spotlight. Window layout hotkeys need Accessibility access in System Settings
+- `asyar` - launcher, replaces Spotlight
 - `bruno` - API client
 - `dbeaver-community` - database client
 - `neohtop` - GUI process and resource monitor (htop on steroids)
@@ -191,6 +191,14 @@ Not selected by default (rarely used):
 - Spotlight shortcuts are turned off, which frees `Ctrl+Space` for Asyar
 - Shortcuts apply right away; input sources fully apply after logging out and back in
 
+### 10. Window tiling shortcuts (asks first)
+
+Uses the tiling built into macOS, so no window manager needs access to other apps:
+
+- `Cmd+Opt+arrows` - left, right, top and bottom half
+- `Cmd+Opt+F` - fill the screen, `Cmd+Opt+C` - center
+- `Fn+Ctrl+R` - return to the previous size (system default)
+
 ## Command line options
 
 ```bash
@@ -209,7 +217,7 @@ Not selected by default (rarely used):
 # Skip installing Git completion
 ./scripts/setup.sh --skip-git-completion
 
-# Skip keyboard layouts and shortcuts
+# Skip keyboard layouts and system shortcuts (layouts, window tiling, Spotlight)
 ./scripts/setup.sh --skip-macos
 
 # Non-interactive: take the default of every question

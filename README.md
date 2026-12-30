@@ -135,7 +135,7 @@ The main environment bootstrap script.
 ./scripts/setup.sh                    # Full install
 ./scripts/setup.sh --non-interactive  # No prompts, takes the defaults
 ./scripts/setup.sh --skip-apps        # Skip applications
-./scripts/setup.sh --skip-macos       # Skip keyboard layouts and shortcuts
+./scripts/setup.sh --skip-macos       # Skip keyboard layouts and system shortcuts
 ```
 
 Prompts take a single keypress, and the GUI application list is an arrow-key
@@ -346,6 +346,11 @@ mise use -g go@latest
   Shift, not on Shift+6 / Shift+7)
 - Keyboard Shortcuts > Input Sources: previous input source on `Cmd+Space`
 - Keyboard Shortcuts > Spotlight: turn off, so Asyar can take `Ctrl+Space`
+
+### Window tiling shortcuts
+
+A separate question in `setup.sh`. By hand, in Keyboard Shortcuts > Windows: halves
+on `Cmd+Opt+arrows`, Fill on `Cmd+Opt+F`, Center on `Cmd+Opt+C`.
 
 ### Neovim + LazyVim
 

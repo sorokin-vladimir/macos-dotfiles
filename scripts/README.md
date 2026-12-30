@@ -17,6 +17,7 @@
 - mise runtime manager
 - Копирует все конфигурационные файлы
 - Раскладки ABC + Russian - PC, Cmd+Space для переключения языка, Spotlight выключен
+- Оконные хоткеи macOS: Cmd+Opt со стрелками, F и C
 
 **Использование:**
 ```bash

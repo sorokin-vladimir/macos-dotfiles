@@ -132,7 +132,7 @@ nvim/
 ./scripts/setup.sh                    # Полная установка
 ./scripts/setup.sh --non-interactive  # Без вопросов, берёт дефолты
 ./scripts/setup.sh --skip-apps        # Пропустить приложения
-./scripts/setup.sh --skip-macos       # Пропустить раскладки и хоткеи
+./scripts/setup.sh --skip-macos       # Пропустить раскладки и системные хоткеи
 ```
 
 Вопросы задаются одной клавишей, а список GUI-приложений выбирается стрелками:
@@ -334,6 +334,11 @@ mise use -g go@latest
   Shift, а не на Shift+6 / Shift+7)
 - Keyboard Shortcuts > Input Sources: предыдущий источник ввода на `Cmd+Space`
 - Keyboard Shortcuts > Spotlight: выключить, чтобы `Ctrl+Space` достался Asyar
+
+### Оконные хоткеи
+
+В `setup.sh` это отдельный вопрос. Вручную, в Keyboard Shortcuts > Windows: половины
+на `Cmd+Opt+стрелки`, Fill на `Cmd+Opt+F`, Center на `Cmd+Opt+C`.
 
 ### Neovim + LazyVim
 

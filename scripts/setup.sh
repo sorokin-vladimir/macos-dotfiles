@@ -646,6 +646,11 @@ hotkey_plist() {
   printf '</array></dict></dict>'
 }
 
+# Applies symbolic hotkey changes without logging out
+apply_hotkeys() {
+  /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
+}
+
 setup_macos_keyboard() {
   if [ $SKIP_MACOS -eq 1 ]; then
     print_info "Skipping macOS keyboard settings"
@@ -679,11 +684,39 @@ setup_macos_keyboard() {
     61 "$(hotkey_plist true 32 49 786432)" \
     64 "$(hotkey_plist false 32 49 262144)" \
     65 "$(hotkey_plist false 32 49 1572864)"
-  # Apply shortcut changes without logging out
-  /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
+  apply_hotkeys
 
   print_success "Keyboard configured"
   print_warning "Input source changes fully apply after logging out and back in"
+}
+
+setup_window_hotkeys() {
+  if [ $SKIP_MACOS -eq 1 ]; then
+    print_info "Skipping window tiling shortcuts"
+    return
+  fi
+
+  print_step "Configuring window tiling shortcuts"
+
+  if ! ask_yes_no "Set window tiling shortcuts (Cmd+Opt with arrows, F to fill, C to center)?"; then
+    return
+  fi
+
+  # Symbolic hotkey IDs: 237 fill, 238 center, 239 return to previous size,
+  # 240-243 left, right, top and bottom half. Cmd+Opt is 1572864; arrow keys
+  # also carry the Fn flag (8388608), hence 9961472. 239 keeps the system
+  # default, Fn+Ctrl+R (8650752). Char 65535 means the key has no character.
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
+    237 "$(hotkey_plist true 102 3 1572864)" \
+    238 "$(hotkey_plist true 99 8 1572864)" \
+    239 "$(hotkey_plist true 114 15 8650752)" \
+    240 "$(hotkey_plist true 65535 123 9961472)" \
+    241 "$(hotkey_plist true 65535 124 9961472)" \
+    242 "$(hotkey_plist true 65535 126 9961472)" \
+    243 "$(hotkey_plist true 65535 125 9961472)"
+  apply_hotkeys
+
+  print_success "Window tiling shortcuts configured"
 }
 
 # Prints one aligned "name version" line. A missing or broken tool is reported
@@ -740,6 +773,7 @@ main() {
   setup_mise
   setup_ssh
   setup_macos_keyboard
+  setup_window_hotkeys
 
   # Final steps
   print_step "Setup Complete!"
@@ -760,8 +794,6 @@ main() {
   echo "  1. Spotlight shortcut is disabled by the keyboard step (if you skipped it,"
   echo "     turn it off in System Settings > Keyboard > Keyboard Shortcuts)"
   echo "  2. Open Asyar and set Ctrl+Space as hotkey"
-  echo "  3. Allow it in System Settings > Privacy & Security > Accessibility and"
-  echo "     restart it, otherwise window layout hotkeys do nothing"
   echo ""
   print_info "Old command names open Rust programs in new terminals (see ~/.zshrc):"
   echo "  ls -> eza, ps -> procs, fzf -> sk, ncdu -> dua i"
@@ -814,7 +846,7 @@ while [[ $# -gt 0 ]]; do
     echo "  --skip-apps              Skip application installation"
     echo "  --skip-shell             Skip shell setup (Oh My Zsh)"
     echo "  --skip-git-completion    Skip Git completion setup"
-    echo "  --skip-macos             Skip keyboard layouts and shortcuts"
+    echo "  --skip-macos             Skip keyboard layouts and system shortcuts"
     echo "  --non-interactive        Run without prompts (use defaults)"
     echo "  -h, --help               Show this help message"
     exit 0
