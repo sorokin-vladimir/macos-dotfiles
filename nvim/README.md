@@ -13,7 +13,7 @@ nvim/
 │   └── options.lua    # Опции редактора
 └── plugins/
     ├── cmp.lua        # Автодополнение (nvim-cmp)
-    ├── colorscheme.lua # Цветовая схема
+    ├── colorscheme.lua # TokyoNight Moon/Day, следует за темой системы через Ghostty
     ├── lint.lua        # Линтер (nvim-lint), настройка по типу файла
     ├── oxc.lua         # oxfmt и oxlint для JS/TS из node_modules проекта
     ├── surround.lua    # Плагин surround для работы со скобками/кавычками
