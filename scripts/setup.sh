@@ -868,7 +868,10 @@ main() {
   print_warning "Important next steps:"
   echo "  1. Restart your terminal or run: source ~/.zshrc"
   # Raw UTF-8 bytes of U+E0A0, U+F09B, U+F07C: bash 3.2 has no \u escapes
-  printf '  2. Nerd Font icons: \356\202\240  \357\202\233  \357\201\274\n'
+  local icons='\356\202\240  \357\202\233  \357\201\274\n'
+  printf '  2. Nerd Font icons: %b' "$icons"
+  echo "     To check another terminal, run this there:"
+  printf "       printf '%s'\n" "$icons"
   echo "     Expected: git branch, GitHub logo, open folder. Boxes mean this terminal"
   echo "     does not use a Nerd Font; check again in Ghostty"
   echo "  3. If signing is off, restore the GPG key (docs/SETUP.md, GPG section) and"
