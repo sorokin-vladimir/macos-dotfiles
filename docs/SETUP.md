@@ -53,6 +53,7 @@ the GUI application list is an arrow-key picker.
 - `ec` - TUI 3-way git mergetool for resolving conflicts
 - `gitlogue` - replays the commit history as a cinematic animation in the terminal
 - `yazi` - terminal file manager
+- `ffmpeg`, `poppler`, `sevenzip` - Yazi previews: video, PDF, and archives (also extracts them)
 - `ast-grep` - code search and refactoring over the AST
 - `bat` - cat with syntax highlighting
 - `lla` - an `ls` replacement with several view modes (tree, timeline, git) and a plugin system
@@ -146,6 +147,10 @@ Not selected by default (rarely used):
 **Ghostty:**
 
 - `config` → `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`
+
+**Yazi:**
+
+- `yazi/yazi.toml` → `~/.config/yazi/yazi.toml` (an existing file that differs is backed up). Shows hidden files (`.` toggles them) and modification times, sorts numbers naturally, wraps long lines in previews
 
 **Neovim (asks first):**
 
@@ -719,6 +724,8 @@ macos-dotfiles/
 │   └── plugins/                      # Plugins
 ├── asyar/
 │   └── scripts/                      # Asyar launcher scripts
+├── yazi/
+│   └── yazi.toml                     # Yazi config
 └── misc/
     └── kbd67mkiirgbv3.layout.json    # Keyboard layout
 ```

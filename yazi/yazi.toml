@@ -1,0 +1,9 @@
+# Only overrides: Yazi takes everything else from its built-in defaults
+[mgr]
+show_hidden = true
+sort_by     = "natural" # file2 before file10
+linemode    = "mtime"   # modification time next to the name
+scrolloff   = 8
+
+[preview]
+wrap = "yes"

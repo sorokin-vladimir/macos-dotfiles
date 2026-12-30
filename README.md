@@ -202,7 +202,8 @@ xcode-select --install
 ```bash
 brew install mise thefuck gnupg git tlrc translate-shell neovim \
   zsh-autosuggestions zsh-syntax-highlighting fd sk ripgrep eza procs \
-  lazygit lazysql ec gitlogue curl yazi ast-grep bat btop dua-cli gping tokei \
+  lazygit lazysql ec gitlogue curl yazi ffmpeg sevenzip poppler \
+  ast-grep bat btop dua-cli gping tokei \
   gh git-cliff gitleaks glow leaf-markdown-viewer golangci-lint goreleaser \
   actionlint unar pnpm lla tele colima docker docker-compose docker-buildx \
   docker-credential-helper uv
@@ -402,6 +403,7 @@ macos-dotfiles/
 │   └── HOMEBREW_AUTOUPDATE.md
 ├── shell/                    # 🐚 Shell configs
 │   └── sorokin.zsh-theme
+├── yazi/                     # Yazi config
 ├── terminal/                 # 🖥️ Terminals
 │   ├── config (Ghostty)
 │   └── sorokin.terminal-theme.terminal

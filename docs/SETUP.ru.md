@@ -52,6 +52,7 @@ cd ~/Documents/macos-dotfiles
 - `ec` - TUI-мерджтул для разрешения конфликтов в git (3-way)
 - `gitlogue` - проигрывает историю коммитов как анимацию в терминале
 - `yazi` - файловый менеджер в терминале
+- `ffmpeg`, `poppler`, `sevenzip` - превью в Yazi: видео, PDF и архивы (их же и распаковывает)
 - `ast-grep` - поиск и рефакторинг кода по AST
 - `bat` - cat с подсветкой синтаксиса
 - `lla` - замена `ls` с несколькими режимами вывода (дерево, таймлайн, git) и системой плагинов
@@ -145,6 +146,10 @@ cd ~/Documents/macos-dotfiles
 **Ghostty:**
 
 - `config` → `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`
+
+**Yazi:**
+
+- `yazi/yazi.toml` → `~/.config/yazi/yazi.toml` (если старый файл отличается, он бэкапится). Показывает скрытые файлы (`.` переключает) и дату изменения, сортирует числа по порядку, переносит длинные строки в превью
 
 **Neovim (спросит перед копированием):**
 
@@ -717,6 +722,8 @@ macos-dotfiles/
 │   └── plugins/                      # Плагины
 ├── asyar/
 │   └── scripts/                      # Скрипты для лаунчера Asyar
+├── yazi/
+│   └── yazi.toml                     # Конфиг Yazi
 └── misc/
     └── kbd67mkiirgbv3.layout.json    # Layout клавиатуры
 ```

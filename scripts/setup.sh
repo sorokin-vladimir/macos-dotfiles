@@ -296,7 +296,8 @@ install_homebrew_packages() {
   # and the Keychain credential helper are separate formulas.
   brew install mise thefuck gnupg git tlrc translate-shell neovim \
     zsh-autosuggestions zsh-syntax-highlighting fd sk ripgrep eza procs \
-    lazygit lazysql ec gitlogue curl yazi ast-grep bat btop dua-cli gping tokei \
+    lazygit lazysql ec gitlogue curl yazi ffmpeg sevenzip poppler \
+    ast-grep bat btop dua-cli gping tokei \
     gh git-cliff gitleaks glow leaf-markdown-viewer golangci-lint goreleaser \
     actionlint unar pnpm lla tele colima docker docker-compose docker-buildx \
     docker-credential-helper uv
@@ -451,6 +452,16 @@ copy_config_files() {
   else
     print_warning "Ghostty not found, skipping its config"
   fi
+
+  # Copy Yazi config (from yazi/)
+  print_info "Copying Yazi config..."
+  local yazi_config="$HOME/.config/yazi/yazi.toml"
+  mkdir -p "$HOME/.config/yazi"
+  if [ -f "$yazi_config" ] && ! cmp -s "$repo_root/yazi/yazi.toml" "$yazi_config"; then
+    print_warning "Backing up existing Yazi config to yazi.toml.backup"
+    cp "$yazi_config" "$yazi_config.backup"
+  fi
+  cp "$repo_root/yazi/yazi.toml" "$yazi_config"
 
   # Copy Neovim configs (from nvim/config/ and nvim/plugins/)
   if ask_yes_no "Copy Neovim configuration files?"; then
