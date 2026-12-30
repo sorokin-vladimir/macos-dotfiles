@@ -11,7 +11,7 @@
 - Xcode Command Line Tools (если их нет)
 - Homebrew и все пакеты
 - Oh My Zsh с кастомной темой
-- Git конфигурацию
+- Git конфигурацию, подпись коммитов (если GPG-ключ уже есть)
 - Git completion
 - SSH ключи
 - mise runtime manager

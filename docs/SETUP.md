@@ -161,6 +161,7 @@ Not selected by default (rarely used):
 - With `--non-interactive` it takes the default without asking
 - Sets nvim as the default editor (`core.editor`)
 - Adds the `please` alias for `push --force-with-lease`
+- Offers to sign commits and tags if there is a GPG key for `user.email`; otherwise signing stays off
 
 ### 6. Install Git completion
 
@@ -273,22 +274,68 @@ git config --global user.email
 git config --global core.editor
 ```
 
-### 3. GPG for signing commits (optional)
+### 3. GPG for signing commits
+
+`setup.sh` turns signing on by itself (`user.signingkey`, `commit.gpgsign`,
+`tag.gpgsign`) once there is a secret key for `user.email`. On a new machine
+restore the key first, then run the script again.
+
+**Restore from an exported key** (an `.asc` or `.gpg` file):
 
 ```bash
-# Generate a GPG key
-gpg --full-generate-key
+gpg --import private-key.asc
 
-# List the keys
+# Ownertrust, if you saved it
+gpg --import-ownertrust ownertrust.txt
+```
+
+Without the ownertrust file, mark the key as your own: `gpg --edit-key YOUR_KEY_ID`,
+then `trust`, `5`, `quit`.
+
+**Restore from a copy of the whole GnuPG folder.** Take the key out of the copy; the
+current keyring stays as it is:
+
+```bash
+# Find the key ID in the copy, then move the key over
+chmod 700 /path/to/gnupg-backup
+gpg --homedir /path/to/gnupg-backup --list-secret-keys --keyid-format=long
+gpg --homedir /path/to/gnupg-backup --export-options backup \
+  --export-secret-keys YOUR_KEY_ID | gpg --import
+```
+
+Then set the trust as above.
+
+**Check the key and turn signing on:**
+
+```bash
+# "sec" is the secret key; "sec#" means the primary secret key is missing
 gpg --list-secret-keys --keyid-format=long
 
-# Configure Git
+# Should ask for the passphrase and print a signed message
+echo test | gpg --clearsign
+
+# What the script does, by hand
 git config --global user.signingkey YOUR_KEY_ID
 git config --global commit.gpgsign true
-
-# Add the public key to GitHub/GitLab
-gpg --armor --export YOUR_KEY_ID
+git config --global tag.gpgsign true
 ```
+
+The email in the key has to match `user.email`. The public key only needs adding
+to GitHub/GitLab if it is not there yet: `gpg --armor --export YOUR_KEY_ID`.
+
+**Make a backup** (on the machine that has the key):
+
+```bash
+umask 077
+gpg --armor --export-options backup --export-secret-keys YOUR_KEY_ID > private-key.asc
+gpg --export-ownertrust > ownertrust.txt
+```
+
+Keep the files in encrypted storage, never in this repository, and delete stray
+copies after restoring. The key is still protected by its passphrase, which is not
+in the backup: store it separately.
+
+**No key yet:** `gpg --full-generate-key`.
 
 ### 4. Restart the terminal
 

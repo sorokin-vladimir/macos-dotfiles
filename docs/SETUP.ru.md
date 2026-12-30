@@ -160,6 +160,7 @@ cd ~/Documents/macos-dotfiles
 - С `--non-interactive` берёт дефолт без вопросов
 - Ставит nvim как редактор по умолчанию (`core.editor`)
 - Добавляет alias `please` для `push --force-with-lease`
+- Предлагает подписывать коммиты и теги, если есть GPG-ключ для `user.email`; иначе подпись не включает
 
 ### 6. Установка Git completion
 
@@ -271,22 +272,68 @@ git config --global user.email
 git config --global core.editor
 ```
 
-### 3. GPG для подписи коммитов (если надо)
+### 3. GPG для подписи коммитов
+
+`setup.sh` сам включает подпись (`user.signingkey`, `commit.gpgsign`,
+`tag.gpgsign`), если есть секретный ключ для `user.email`. На новой машине
+сначала восстанови ключ, потом запусти скрипт ещё раз.
+
+**Восстановить из экспортированного ключа** (файл `.asc` или `.gpg`):
 
 ```bash
-# Сгенери GPG ключ
-gpg --full-generate-key
+gpg --import private-key.asc
 
-# Посмотри список ключей
+# Уровни доверия, если сохранял их
+gpg --import-ownertrust ownertrust.txt
+```
+
+Если файла с доверием нет, отметь ключ как свой: `gpg --edit-key YOUR_KEY_ID`,
+затем `trust`, `5`, `quit`.
+
+**Восстановить из копии всей папки GnuPG.** Ключ достаётся прямо из копии, текущая
+связка ключей остаётся как есть:
+
+```bash
+# Найди ID ключа в копии, потом перенеси ключ
+chmod 700 /path/to/gnupg-backup
+gpg --homedir /path/to/gnupg-backup --list-secret-keys --keyid-format=long
+gpg --homedir /path/to/gnupg-backup --export-options backup \
+  --export-secret-keys YOUR_KEY_ID | gpg --import
+```
+
+После этого выставь доверие, как описано выше.
+
+**Проверить ключ и включить подпись:**
+
+```bash
+# "sec" - секретный ключ на месте, "sec#" - основного секретного ключа нет
 gpg --list-secret-keys --keyid-format=long
 
-# Настрой Git
+# Должен спросить пароль и вывести подписанное сообщение
+echo test | gpg --clearsign
+
+# То, что делает скрипт, вручную
 git config --global user.signingkey YOUR_KEY_ID
 git config --global commit.gpgsign true
-
-# Добавь публичный ключ в GitHub/GitLab
-gpg --armor --export YOUR_KEY_ID
+git config --global tag.gpgsign true
 ```
+
+Email в ключе должен совпадать с `user.email`. Публичный ключ нужно добавлять в
+GitHub/GitLab, только если его там ещё нет: `gpg --armor --export YOUR_KEY_ID`.
+
+**Сделать бэкап** (на машине, где ключ есть):
+
+```bash
+umask 077
+gpg --armor --export-options backup --export-secret-keys YOUR_KEY_ID > private-key.asc
+gpg --export-ownertrust > ownertrust.txt
+```
+
+Храни файлы в зашифрованном хранилище, не в этом репозитории, а лишние копии
+после восстановления удали. Ключ в файле защищён своим паролем. Самого пароля в
+бэкапе нет, храни его отдельно.
+
+**Ключа ещё нет:** `gpg --full-generate-key`.
 
 ### 4. Перезапуск терминала
 

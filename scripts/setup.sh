@@ -522,6 +522,56 @@ setup_git() {
   print_success "Git configured"
 }
 
+# Turns signing on only when a usable secret key is present: with gpgsign set and
+# no key, every commit would fail.
+setup_git_signing() {
+  print_step "Setting up commit signing"
+
+  if ! command_exists gpg; then
+    print_warning "gpg not found, skipping"
+    return
+  fi
+
+  local email key keys count
+  email="$(git config --global user.email 2>/dev/null || true)"
+  key="$(git config --global user.signingkey 2>/dev/null || true)"
+
+  if [ -n "$key" ]; then
+    # An already configured key wins, as long as it is in the keyring
+    if ! gpg --list-secret-keys "$key" >/dev/null 2>&1; then
+      print_warning "Signing key $key is not in the keyring, restore it: docs/SETUP.md, GPG section"
+      return
+    fi
+  else
+    # Colon format: field 2 is validity (r revoked, e expired), an uppercase S in
+    # field 12 means the key can sign, the next fpr record is its fingerprint
+    keys="$(gpg --list-secret-keys --with-colons "<$email>" 2>/dev/null |
+      awk -F: '$1 == "sec" { ok = ($2 !~ /[re]/ && $12 ~ /S/) }
+               $1 == "fpr" && ok { print $10; ok = 0 }' || true)"
+    if [ -z "$keys" ]; then
+      print_warning "No GPG key for $email, signing stays off"
+      print_info "Restore the key (docs/SETUP.md, GPG section) and run this script again"
+      return
+    fi
+    key="${keys%%$'\n'*}"
+    count="$(printf '%s\n' "$keys" | wc -l | tr -d ' ')"
+    if [ "$count" -gt 1 ]; then
+      print_info "Several keys match $email:"
+      printf '%s\n' "$keys" | sed 's/^/  /'
+      key="$(ask_value "Signing key" "$key")"
+    fi
+  fi
+
+  if ! ask_yes_no "Sign all commits and tags with GPG key $key?"; then
+    return
+  fi
+
+  git config --global user.signingkey "$key"
+  git config --global commit.gpgsign true
+  git config --global tag.gpgsign true
+  print_success "Commits and tags will be signed with $key"
+}
+
 install_git_completion() {
   if [ $SKIP_GIT_COMPLETION -eq 1 ]; then
     print_info "Skipping Git completion installation"
@@ -629,7 +679,6 @@ setup_macos_keyboard() {
     61 "$(hotkey_plist true 32 49 786432)" \
     64 "$(hotkey_plist false 32 49 262144)" \
     65 "$(hotkey_plist false 32 49 1572864)"
-
   # Apply shortcut changes without logging out
   /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
 
@@ -686,6 +735,7 @@ main() {
   install_ohmyzsh
   copy_config_files
   setup_git
+  setup_git_signing
   install_git_completion
   setup_mise
   setup_ssh
@@ -702,7 +752,8 @@ main() {
   printf '  2. Nerd Font icons: \356\202\240  \357\202\233  \357\201\274\n'
   echo "     Expected: git branch, GitHub logo, open folder. Boxes mean this terminal"
   echo "     does not use a Nerd Font; check again in Ghostty"
-  echo "  3. Configure GPG for git signing if needed (optional)"
+  echo "  3. If signing is off, restore the GPG key (docs/SETUP.md, GPG section) and"
+  echo "     run this script again"
   echo "  4. If installed Claude Code CLI, authenticate: claude auth login"
   echo ""
   print_warning "Asyar setup (if installed):"
