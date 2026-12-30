@@ -188,7 +188,7 @@ Not selected by default (rarely used):
 
 - Input sources: ABC and Russian - PC. The PC layout keeps comma and period next to the right Shift rather than on Shift+6 / Shift+7
 - `Cmd+Space` switches to the previous input source, `Ctrl+Opt+Space` to the next one
-- Spotlight shortcuts are turned off, which frees `Ctrl+Space` for Asyar
+- Spotlight shortcuts are turned off: Spotlight owns `Cmd+Space` by default
 - Shortcuts apply right away; input sources fully apply after logging out and back in
 
 ### 10. Window tiling shortcuts (asks first)
@@ -198,6 +198,14 @@ Uses the tiling built into macOS, so no window manager needs access to other app
 - `Cmd+Opt+arrows` - left, right, top and bottom half
 - `Cmd+Opt+F` - fill the screen, `Cmd+Opt+C` - center
 - `Fn+Ctrl+R` - return to the previous size (system default)
+
+### 11. Asyar (asks first, only if it is installed)
+
+- Turns off the Spotlight shortcuts (not with `--skip-macos`)
+- Sets the launch hotkey to `Ctrl+Space` in Asyar's `settings.dat`, keeping the
+  other settings and saving the old file as `settings.dat.backup`. If Asyar is
+  running with another hotkey, the script only prints a warning
+- Copies [`asyar/scripts/`](../asyar/scripts/) to `~/asyar-scripts`; files already there are kept
 
 ## Command line options
 
@@ -427,6 +435,26 @@ If you use Terminal.app rather than Ghostty:
 
 - `misc/kbd67mkiirgbv3.layout.json` is the layout
 - Import it through VIA or similar
+
+### 11. Asyar
+
+The script sets the launch hotkey. The rest lives in Asyar's own database:
+
+1. Open Asyar with `Ctrl+Space` and finish the onboarding. If `Ctrl+Space`
+   switches input sources instead, change that shortcut in System Settings >
+   Keyboard > Keyboard Shortcuts > Input Sources (step 9 does it for you)
+2. Settings > Built-in Features > Scripts > Add Directory: `~/asyar-scripts`
+3. Find `Toggle Dark Mode`, press `Cmd+K` > Assign Shortcut: `Cmd+Opt+T`. On the
+   first run macOS asks for permission to control System Events
+
+To move more settings, use Settings > Backup in Asyar. It has no command line, so
+the script cannot run the import. A backup does not install extensions and does
+not carry script folders or API keys. It can include notes, snippets and
+clipboard history, so do not commit it to this repository.
+
+Window management in Asyar needs System & App Protection Override (called
+Accessibility before macOS 27), which is full control over the Mac. The system
+shortcuts from step 10 work without it.
 
 ## Verification
 
@@ -689,6 +717,8 @@ macos-dotfiles/
 ├── nvim/
 │   ├── config/                       # Keymaps and options
 │   └── plugins/                      # Plugins
+├── asyar/
+│   └── scripts/                      # Asyar launcher scripts
 └── misc/
     └── kbd67mkiirgbv3.layout.json    # Keyboard layout
 ```

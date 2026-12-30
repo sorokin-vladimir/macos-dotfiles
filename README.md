@@ -345,12 +345,19 @@ mise use -g go@latest
 - Input Sources: ABC and Russian - PC (comma and period sit next to the right
   Shift, not on Shift+6 / Shift+7)
 - Keyboard Shortcuts > Input Sources: previous input source on `Cmd+Space`
-- Keyboard Shortcuts > Spotlight: turn off, so Asyar can take `Ctrl+Space`
+- Keyboard Shortcuts > Spotlight: turn off, it owns `Cmd+Space` by default
 
 ### Window tiling shortcuts
 
 A separate question in `setup.sh`. By hand, in Keyboard Shortcuts > Windows: halves
 on `Cmd+Opt+arrows`, Fill on `Cmd+Opt+F`, Center on `Cmd+Opt+C`.
+
+### Asyar
+
+`setup.sh` turns off the Spotlight shortcuts, sets the launch hotkey to
+`Ctrl+Space` and copies [`asyar/scripts/`](asyar/scripts/) to `~/asyar-scripts`.
+The script folder and per-command shortcuts are added in Asyar itself, see
+[docs/SETUP.md](docs/SETUP.md#11-asyar).
 
 ### Neovim + LazyVim
 
@@ -388,6 +395,7 @@ macos-dotfiles/
 ├── README.md                 # This file
 ├── README.ru.md              # Overview (Russian)
 ├── LICENSE                   # MIT
+├── asyar/scripts/            # Asyar launcher scripts
 ├── docs/                     # 📚 Documentation
 │   ├── SETUP.md              # Installation (English)
 │   ├── SETUP.ru.md           # Installation (Russian)

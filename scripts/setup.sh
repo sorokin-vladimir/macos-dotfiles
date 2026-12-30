@@ -651,6 +651,14 @@ apply_hotkeys() {
   /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
 }
 
+# Symbolic hotkey IDs: 64 Spotlight search, 65 Finder search window.
+# Space is char 32 / key code 49. Modifiers: Ctrl 262144, Cmd+Opt 1572864.
+disable_spotlight_hotkeys() {
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
+    64 "$(hotkey_plist false 32 49 262144)" \
+    65 "$(hotkey_plist false 32 49 1572864)"
+}
+
 setup_macos_keyboard() {
   if [ $SKIP_MACOS -eq 1 ]; then
     print_info "Skipping macOS keyboard settings"
@@ -672,18 +680,14 @@ setup_macos_keyboard() {
     '<dict><key>Bundle ID</key><string>com.apple.CharacterPaletteIM</string><key>InputSourceKind</key><string>Non Keyboard Input Method</string></dict>' \
     '<dict><key>Bundle ID</key><string>com.apple.PressAndHold</string><key>InputSourceKind</key><string>Non Keyboard Input Method</string></dict>'
 
-  # Symbolic hotkey IDs: 60 previous input source, 61 next input source,
-  # 64 Spotlight search, 65 Finder search window.
-  # Space is char 32 / key code 49. Modifiers: Cmd 1048576, Ctrl+Opt 786432,
-  # Ctrl 262144, Cmd+Opt 1572864.
-  # Spotlight goes off so Cmd+Space can switch layouts and Asyar can take
-  # Ctrl+Space.
+  # Symbolic hotkey IDs: 60 previous input source, 61 next input source.
+  # Modifiers: Cmd 1048576, Ctrl+Opt 786432. Spotlight owns Cmd+Space by
+  # default, so it has to go off here as well.
   print_info "Setting shortcuts: Cmd+Space switches layouts, Spotlight disabled..."
   defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add \
     60 "$(hotkey_plist true 32 49 1048576)" \
-    61 "$(hotkey_plist true 32 49 786432)" \
-    64 "$(hotkey_plist false 32 49 262144)" \
-    65 "$(hotkey_plist false 32 49 1572864)"
+    61 "$(hotkey_plist true 32 49 786432)"
+  disable_spotlight_hotkeys
   apply_hotkeys
 
   print_success "Keyboard configured"
@@ -717,6 +721,75 @@ setup_window_hotkeys() {
   apply_hotkeys
 
   print_success "Window tiling shortcuts configured"
+}
+
+# Writes the launch hotkey into Asyar's settings.dat, which is plain JSON.
+# Asyar fills in every missing key with its default, so on a new machine a file
+# with nothing but the hotkey is enough. Its own backup import is GUI-only.
+set_asyar_hotkey() {
+  local dir="$HOME/Library/Application Support/org.asyar"
+  local file="$dir/settings.dat"
+  local modifier="Control" key="Space"
+  local json="{\"modifier\":\"$modifier\",\"key\":\"$key\"}"
+
+  if [ -f "$file" ] &&
+    [ "$(plutil -extract settings.shortcut.modifier raw -o - "$file" 2>/dev/null)" = "$modifier" ] &&
+    [ "$(plutil -extract settings.shortcut.key raw -o - "$file" 2>/dev/null)" = "$key" ]; then
+    print_success "Asyar already opens with Ctrl+Space"
+    return
+  fi
+
+  # A running Asyar keeps settings in memory and would overwrite the file
+  if pgrep -x asyar >/dev/null 2>&1; then
+    print_warning "Asyar is running: quit it and re-run, or set Ctrl+Space in its settings"
+    return
+  fi
+
+  if [ -f "$file" ]; then
+    cp "$file" "$file.backup"
+    if ! plutil -replace settings.shortcut -json "$json" "$file" >/dev/null; then
+      cp "$file.backup" "$file"
+      print_warning "Could not update Asyar settings, set Ctrl+Space by hand"
+      return
+    fi
+  else
+    mkdir -p "$dir"
+    printf '{"settings":{"shortcut":%s}}\n' "$json" >"$file"
+  fi
+  print_success "Asyar opens with Ctrl+Space"
+}
+
+setup_asyar() {
+  print_step "Configuring Asyar"
+
+  if [ ! -d "/Applications/asyar.app" ] && [ ! -d "$HOME/Applications/asyar.app" ]; then
+    print_info "Asyar not found, skipping"
+    return
+  fi
+
+  if ! ask_yes_no "Use Asyar instead of Spotlight (Ctrl+Space, Spotlight shortcuts off)?"; then
+    return
+  fi
+
+  if [ $SKIP_MACOS -eq 1 ]; then
+    print_info "Leaving Spotlight shortcuts alone (--skip-macos)"
+  else
+    disable_spotlight_hotkeys
+    apply_hotkeys
+  fi
+
+  set_asyar_hotkey
+
+  # Existing scripts stay as they are. No .backup copies here: Asyar would list
+  # an executable backup as one more command.
+  local repo_root script target
+  repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  mkdir -p "$HOME/asyar-scripts"
+  for script in "$repo_root"/asyar/scripts/*.sh; do
+    target="$HOME/asyar-scripts/$(basename "$script")"
+    [ -e "$target" ] || cp "$script" "$target"
+  done
+  print_success "Asyar scripts are in ~/asyar-scripts"
 }
 
 # Prints one aligned "name version" line. A missing or broken tool is reported
@@ -774,6 +847,7 @@ main() {
   setup_ssh
   setup_macos_keyboard
   setup_window_hotkeys
+  setup_asyar
 
   # Final steps
   print_step "Setup Complete!"
@@ -791,9 +865,9 @@ main() {
   echo "  4. If installed Claude Code CLI, authenticate: claude auth login"
   echo ""
   print_warning "Asyar setup (if installed):"
-  echo "  1. Spotlight shortcut is disabled by the keyboard step (if you skipped it,"
-  echo "     turn it off in System Settings > Keyboard > Keyboard Shortcuts)"
-  echo "  2. Open Asyar and set Ctrl+Space as hotkey"
+  echo "  1. Open Asyar with Ctrl+Space and finish its onboarding"
+  echo "  2. Settings > Built-in Features > Scripts > Add Directory: ~/asyar-scripts"
+  echo "  3. Find Toggle Dark Mode, press Cmd+K > Assign Shortcut: Cmd+Opt+T"
   echo ""
   print_info "Old command names open Rust programs in new terminals (see ~/.zshrc):"
   echo "  ls -> eza, ps -> procs, fzf -> sk, ncdu -> dua i"

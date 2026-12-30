@@ -333,12 +333,18 @@ mise use -g go@latest
 - Input Sources: ABC и Russian - PC (запятая и точка на клавише у правого
   Shift, а не на Shift+6 / Shift+7)
 - Keyboard Shortcuts > Input Sources: предыдущий источник ввода на `Cmd+Space`
-- Keyboard Shortcuts > Spotlight: выключить, чтобы `Ctrl+Space` достался Asyar
+- Keyboard Shortcuts > Spotlight: выключить, по умолчанию он занимает `Cmd+Space`
 
 ### Оконные хоткеи
 
 В `setup.sh` это отдельный вопрос. Вручную, в Keyboard Shortcuts > Windows: половины
 на `Cmd+Opt+стрелки`, Fill на `Cmd+Opt+F`, Center на `Cmd+Opt+C`.
+
+### Asyar
+
+`setup.sh` выключает хоткеи Spotlight, ставит запуск на `Ctrl+Space` и копирует
+[`asyar/scripts/`](asyar/scripts/) в `~/asyar-scripts`. Папку скриптов и хоткеи
+команд нужно добавить в самом Asyar, см. [docs/SETUP.ru.md](docs/SETUP.ru.md#11-asyar).
 
 ### Neovim + LazyVim
 
@@ -375,6 +381,7 @@ macos-dotfiles/
 ├── README.md                 # Обзор (English)
 ├── README.ru.md              # Этот файл
 ├── LICENSE                   # MIT
+├── asyar/scripts/            # Скрипты для лаунчера Asyar
 ├── docs/                     # 📚 Документация
 │   ├── SETUP.md              # Установка (English)
 │   ├── SETUP.ru.md           # Установка (на русском)

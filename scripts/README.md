@@ -18,6 +18,7 @@
 - Копирует все конфигурационные файлы
 - Раскладки ABC + Russian - PC, Cmd+Space для переключения языка, Spotlight выключен
 - Оконные хоткеи macOS: Cmd+Opt со стрелками, F и C
+- Asyar: запуск по Ctrl+Space, скрипты из `asyar/scripts/`
 
 **Использование:**
 ```bash
